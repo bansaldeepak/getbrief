@@ -1,6 +1,6 @@
 import { describe, it, beforeEach, afterEach } from "node:test";
 import assert from "node:assert/strict";
-import { mkdtempSync, mkdirSync, existsSync, readFileSync, writeFileSync, rmSync, utimesSync } from "node:fs";
+import { mkdtempSync, mkdirSync, existsSync, readFileSync, writeFileSync, rmSync } from "node:fs";
 import { join } from "node:path";
 import { tmpdir } from "node:os";
 import {
@@ -167,7 +167,7 @@ describe("project.mjs", () => {
     shareItem("my-app", "decision", "Use JWT", "details", "api", { home, status: "resolved" });
     const first = syncSharedToRepo("my-app", repoB, { home });
     const second = syncSharedToRepo("my-app", repoB, { home });
-    assert.deepEqual(first, ["documentation/memory/shared-my-app-use-jwt.md"]);
+    assert.deepEqual(first, ["documentation/memory/shared-my-app-decision-use-jwt.md"]);
     assert.deepEqual(second, first);
     const text = readFileSync(join(repoB, first[0]), "utf8");
     assert.match(text, /details/);
@@ -179,9 +179,46 @@ describe("project.mjs", () => {
     shareItem("my-app", "decision", "Done choice", "x", "api", { home, status: "resolved" });
     shareItem("my-app", "decision", "Live choice", "y", "api", { home });
     updateActiveWork("my-app", "api", "S-001", "Finished", "z", { home, status: "done" });
+    syncSharedToRepo("my-app", repoA, { home });
     const removed = cleanupResolved("my-app", { home });
     assert.deepEqual(removed.sort(), ["active/api_s-001.md", "decisions/done-choice.md"]);
     assert.ok(existsSync(join(home, ".brief/projects/my-app/decisions/live-choice.md")));
+  });
+
+  it("cleanup keeps a resolved item until every member repo has synced it", () => {
+    joinProject(repoA, "my-app", { home });
+    joinProject(repoB, "my-app", { home });
+    shareItem("my-app", "decision", "Use JWT", "details", "api", { home, status: "resolved" });
+    syncSharedToRepo("my-app", repoB, { home });
+    assert.deepEqual(cleanupResolved("my-app", { home }), []);
+    assert.equal(syncSharedToRepo("my-app", repoA, { home }).length, 1);
+    assert.deepEqual(cleanupResolved("my-app", { home }), ["decisions/use-jwt.md"]);
+  });
+
+  it("marking an item resolved without a body keeps its text", () => {
+    joinProject(repoA, "my-app", { home });
+    shareItem("my-app", "decision", "Use JWT", "details", "api", { home });
+    const path = shareItem("my-app", "decision", "Use JWT", "", "api", { home, status: "resolved" });
+    assert.match(readFileSync(path, "utf8"), /details/);
+  });
+
+  it("shareItem refuses a different title with the same file name", () => {
+    joinProject(repoA, "my-app", { home });
+    shareItem("my-app", "decision", "Use JWT", "a", "api", { home });
+    assert.throws(() => shareItem("my-app", "decision", "Use JWT?", "b", "api", { home }), /same file name/);
+  });
+
+  it("search supports OR with a pipe", () => {
+    joinProject(repoA, "my-app", { home });
+    shareItem("my-app", "decision", "Use JWT", "x", "api", { home });
+    assert.equal(searchSharedSpace("my-app", "jwt|banana", { home }).length, 1);
+  });
+
+  it("one damaged item does not hide the others", () => {
+    joinProject(repoA, "my-app", { home });
+    shareItem("my-app", "decision", "Use JWT", "x", "api", { home });
+    writeFileSync(join(home, ".brief/projects/my-app/decisions/bad.md"), "---\nbroken");
+    assert.equal(searchSharedSpace("my-app", "jwt", { home }).length, 1);
   });
 
   it("ensureProjectsDir creates the folder once", () => {

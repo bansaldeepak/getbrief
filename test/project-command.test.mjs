@@ -39,10 +39,14 @@ describe("brief project — CLI end to end", () => {
     assert.match(brief(repoB, "project", "search", "jwt").stdout, /Use JWT tokens/);
     const sync = brief(repoB, "project", "sync");
     assert.equal(sync.status, 0, sync.stderr);
-    const file = join(repoB, "documentation/memory/shared-my-app-use-jwt-tokens.md");
+    const file = join(repoB, "documentation/memory/shared-my-app-decision-use-jwt-tokens.md");
     assert.ok(existsSync(file));
     assert.match(readFileSync(file, "utf8"), /Validate with shared secret/);
-    assert.ok(!existsSync(join(home, ".brief/projects/my-app/decisions/use-jwt-tokens.md")), "resolved item removed after sync");
+    const item = join(home, ".brief/projects/my-app/decisions/use-jwt-tokens.md");
+    assert.ok(existsSync(item), "kept until repo A has synced too");
+    brief(repoA, "project", "sync");
+    assert.ok(existsSync(join(repoA, "documentation/memory/shared-my-app-decision-use-jwt-tokens.md")));
+    assert.ok(!existsSync(item), "removed after every repo synced");
   });
 
   it("active writes a summary file for this repo and story", () => {
@@ -71,6 +75,14 @@ describe("brief project — CLI end to end", () => {
     assert.notEqual(result.status, 0);
     assert.match(result.stderr, /Invalid project name/);
   });
+
+  it("context prints the full text shared by another repo", () => {
+    brief(repoA, "project", "join", "my-app");
+    brief(repoB, "project", "join", "my-app");
+    brief(repoA, "project", "share", "requirement", "Auth contract", "--body=POST /token returns JWT");
+    assert.match(brief(repoB, "project", "context").stdout, /POST \/token returns JWT/);
+  });
+
   it("sync writes valid managed records when the repo uses canonical records", () => {
     mkdirSync(join(repoB, ".brief"), { recursive: true });
     writeFileSync(join(repoB, ".brief/records.json"), JSON.stringify({ version: 1, authority: "markdown" }));
@@ -83,8 +95,8 @@ describe("brief project — CLI end to end", () => {
     assert.equal(again.status, 0, again.stderr);
     const verify = brief(repoB, "verify-records");
     assert.equal(verify.status, 0, verify.stdout + verify.stderr);
-    const file = join(repoB, "documentation/memory/shared-my-app-use-jwt-tokens.md");
+    const file = join(repoB, "documentation/memory/shared-my-app-decision-use-jwt-tokens.md");
     assert.match(readFileSync(file, "utf8"), /second/);
-    assert.match(brief(repoB, "search", "jwt").stdout, /shared-my-app-use-jwt-tokens/);
+    assert.match(brief(repoB, "search", "jwt").stdout, /shared-my-app-decision-use-jwt-tokens/);
   });
 });

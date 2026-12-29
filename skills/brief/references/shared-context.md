@@ -9,7 +9,8 @@ Shared context is additive. If the repo has no `.brief/project.json`, skip this 
 ## At phase entry (discover, plan, implement)
 
 ```bash
-brief project status        # repos, shared items, stale warnings
+brief project context       # full text of everything shared with this repo
+brief project status        # member repos and stale warnings
 brief search "<keywords>"   # also searches shared items of joined projects
 ```
 
@@ -34,11 +35,12 @@ brief project active "OAuth2 flow" --story=<feature>/S-001 --body="What is happe
 brief project sync
 ```
 
-This copies shared items into this repo's `documentation/memory/` and removes items marked
-`resolved` and active work marked `done`. Mark finished items first:
+This copies shared items into this repo's `documentation/memory/`. Active work marked `done` is
+removed. Items marked `resolved` are removed only after every member repo has run sync. Mark
+finished items first; leaving out `--body` keeps the existing text:
 
 ```bash
-brief project share decision "Use JWT tokens" --body="..." --status=resolved
+brief project share decision "Use JWT tokens" --status=resolved
 brief project active "OAuth2 flow" --story=<feature>/S-001 --status=done
 ```
 
