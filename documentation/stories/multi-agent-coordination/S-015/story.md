@@ -9,7 +9,7 @@
           id: S-015,
           type: story,
           title: Atomic ID Allocation + Agent Discipline,
-          status: planned,
+          status: done,
           feature: multi-agent-coordination,
           branch: feature/multi-agent-coordination,
           category: feat,
@@ -17,7 +17,7 @@
           tasks: 11,
           story: documentation/stories/multi-agent-coordination/S-015/story.md,
           link: null,
-          pr: null
+          pr: https://github.com/bansaldeepak/getbrief/pull/29
         },
       legacy: { current_task: null }
     }
@@ -25,7 +25,7 @@
 ---
 # S-015: Atomic ID Allocation + Agent Discipline
 
-**Status**: planned
+**Status**: done
 **Branch**: feature/multi-agent-coordination
 **Created**: 2026-09-09
 
@@ -45,18 +45,23 @@ As a developer running multiple parallel agents (worktrees/forks), I want brief 
 
 ## Acceptance Criteria
 
-- [ ] 5 parallel `brief story create` produce 5 unique sequential IDs
-- [ ] `writeTracker()` uses .tmp + renameSync (atomic write pattern)
-- [ ] Counter file `.git/brief-counter` shared across worktrees
-- [ ] Non-git projects fall back to old `nextId()` behavior
-- [ ] `brief next story` reserves ID (increments counter, no files created)
-- [ ] Task numbering uses per-story counter (fixes story.mjs:228 race)
-- [ ] Stale locks (>10s) auto-removed on next acquire
-- [ ] `rules/brief-cli-ops.md` installed by `brief init`
-- [ ] MEMORY.md template has harness snippet for `brief memory` commands
-- [ ] Discover skill has Phase 6 auto-persist
-- [ ] `brief status` shows counter state
-- [ ] All existing 183+ tests pass
+- [x] 5 parallel `brief story create` produce 5 unique sequential IDs
+- [x] `writeTracker()` uses .tmp + renameSync (atomic write pattern)
+- [x] Counter file `.git/brief-counter` shared across worktrees
+- [x] Non-git projects fall back to old `nextId()` behavior
+- [ ] `brief next story` reserves ID (increments counter, no files created). Not shipped: `f712b10` made it
+  show the next ID without reserving it; `brief story create` allocates the ID
+- [x] Task numbering uses per-story counter (fixes story.mjs:228 race)
+- [x] Stale locks (>10s) auto-removed on next acquire
+- [x] `rules/brief-cli-ops.md` installed by `brief init`
+- [x] MEMORY.md template has harness snippet for `brief memory` commands
+- [x] Discover skill has Phase 6 auto-persist
+- [x] `brief status` shows counter state
+- [x] All existing 183+ tests pass
+
+Closed on 2026-12-30, after the merge in PR 29. The ticked criteria were checked against the code and the tests
+in `test/tracker.test.mjs` and `test/tracker-integration.test.mjs`. The parallel test covers ID
+allocation, not the full `brief story create` command.
 
 ## Scope
 

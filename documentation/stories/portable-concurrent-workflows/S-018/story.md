@@ -9,11 +9,11 @@
           id: S-018,
           type: story,
           title: Portable installs and concurrent project records,
-          status: in_progress,
+          status: done,
           branch: feature/portable-concurrent-workflows,
           story: documentation/stories/portable-concurrent-workflows/S-018/story.md,
           link: null,
-          pr: null
+          pr: https://github.com/bansaldeepak/getbrief/pull/32
         },
       legacy: { current_task: null, last_task: S-018-T6 }
     }
@@ -21,7 +21,7 @@
 ---
 # S-018: Portable installs and concurrent project records
 
-**Status**: in_progress
+**Status**: done
 **Branch**: feature/portable-concurrent-workflows
 **Created**: 2026-10-10
 
@@ -53,6 +53,8 @@ Retro before follow-up publication; no merge until combined local verification a
 ## Local completion
 All nine tasks are done; combined local verification passed. Story remains open for publication/user
 testing/merge decisions. No follow-up push, PR, or merge has occurred. See summary and retro.
+
+Closed on 2026-12-30: PR 32 was merged on 2026-10-23. The paragraph above describes the state before that.
 
 User clarified CLI-only npm onboarding on 2026-10-10. T5 removes obsolete MCP remnants, makes
 brief install own the home workflow package, and verifies optional local source overrides.
