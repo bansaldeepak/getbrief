@@ -34,3 +34,11 @@ No shared rule changed; none was authorized.
 Memory curation: one memory added and indexed; none superseded or retired.
 Pending observations/follow-up: installer on Linux and cloud machines, owner: user, trigger: first
 install there. R11 decision, owner: user, trigger: next work on projects.
+
+## Incremental: roles and dependencies (`3d2f6be`)
+
+- The user chose on 2026-12-30 to build R11 in this PR. It is now met, so the R11 follow-up above is closed.
+- Planned vs delivered: 8 tasks, all delivered.
+- The F1 learning (do not trust values in a file people edit) was applied during the build. It caught a
+  crash on a hand-edited `depends_on` before the commit.
+- No new memory or rule: the existing learnings cover this.

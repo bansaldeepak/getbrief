@@ -41,7 +41,7 @@ a project, and Brief can be installed with one command.
 - [x] Sync copies shared items into repo memory; resolved items go only after every member synced (R6, R7)
 - [x] Status shows members, items, stale items and missing repos (R8)
 - [x] `scripts/install.sh` puts `brief` on PATH, or fails clearly without Node 24 (R9)
-- [ ] The manifest records repo roles and dependencies (R11): only path, name and join date are stored
+- [x] The manifest records repo roles and dependencies, and status shows them (R11)
 
 ## Scope
 
