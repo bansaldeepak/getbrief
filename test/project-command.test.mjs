@@ -76,6 +76,14 @@ describe("brief project — CLI end to end", () => {
     assert.match(result.stderr, /Invalid project name/);
   });
 
+  for (const args of [["sync", "typo"], ["search", "jwt", "--project=typo"]]) {
+    it(`${args[0]} fails clearly for a project that does not exist`, () => {
+      const result = brief(repoA, "project", ...args);
+      assert.notEqual(result.status, 0);
+      assert.match(result.stderr, /Project "typo" does not exist/);
+    });
+  }
+
   it("context prints the full text shared by another repo", () => {
     brief(repoA, "project", "join", "my-app");
     brief(repoB, "project", "join", "my-app");

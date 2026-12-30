@@ -195,6 +195,35 @@ describe("project.mjs", () => {
     assert.deepEqual(cleanupResolved("my-app", { home }), ["decisions/use-jwt.md"]);
   });
 
+  it("cleanup keeps a resolved item while an unsynced member repo is missing", () => {
+    joinProject(repoA, "my-app", { home });
+    shareItem("my-app", "decision", "Use JWT", "details", "api", { home, status: "resolved" });
+    rmSync(repoA, { recursive: true });
+    syncSharedToRepo("my-app", repoB, { home });
+    assert.deepEqual(cleanupResolved("my-app", { home }), []);
+  });
+
+  it("cleanup keeps a resolved item when the project has no members", () => {
+    joinProject(repoA, "my-app", { home });
+    shareItem("my-app", "decision", "Use JWT", "details", "api", { home, status: "resolved" });
+    leaveProject(repoA, "my-app", { home });
+    assert.deepEqual(cleanupResolved("my-app", { home }), []);
+  });
+
+  it("shareItem rejects an unknown status", () => {
+    joinProject(repoA, "my-app", { home });
+    assert.throws(() => shareItem("my-app", "decision", "Use JWT", "x", "api", { home, status: "resolvd" }), /Unknown status "resolvd"/);
+  });
+
+  it("updateActiveWork rejects an unknown status", () => {
+    joinProject(repoA, "my-app", { home });
+    assert.throws(() => updateActiveWork("my-app", "api", "S-001", "OAuth2", "x", { home, status: "dnoe" }), /Unknown status "dnoe"/);
+  });
+
+  it("sync rejects a project that does not exist", () => {
+    assert.throws(() => syncSharedToRepo("nope", repoA, { home }), /does not exist/);
+  });
+
   it("marking an item resolved without a body keeps its text", () => {
     joinProject(repoA, "my-app", { home });
     shareItem("my-app", "decision", "Use JWT", "details", "api", { home });
@@ -251,6 +280,15 @@ describe("project-aware search and init", () => {
     shareItem("my-app", "decision", "Use JWT tokens", "shared secret", "web", { home });
     const results = searchFiles(repo, "jwt", { home });
     assert.ok(results.some((r) => r.type === "shared" && r.brief === "Use JWT tokens"));
+  });
+
+  it("searchFiles skips an invalid project name and still searches the others", async () => {
+    const { searchFiles } = await import("../lib/search.mjs");
+    joinProject(repo, "my-app", { home });
+    shareItem("my-app", "decision", "Use JWT tokens", "shared secret", "web", { home });
+    writeFileSync(join(repo, ".brief/project.json"), JSON.stringify({ projects: ["Bad_Name", 5, "my-app"] }));
+    const results = searchFiles(repo, "jwt", { home });
+    assert.equal(results.filter((r) => r.type === "shared").length, 1);
   });
 
   it("searchFiles finds no shared items when the repo joined nothing", async () => {

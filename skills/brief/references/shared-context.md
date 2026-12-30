@@ -44,4 +44,7 @@ brief project share decision "Use JWT tokens" --status=resolved
 brief project active "OAuth2 flow" --story=<feature>/S-001 --status=done
 ```
 
+If a member repo was deleted for good, resolved items keep waiting for it. `brief project status`
+shows it as missing; confirm with the user, then remove its entry from the project's `manifest.md`.
+
 `brief project status` warns about items with no update for more than 7 days. Update or resolve them.
