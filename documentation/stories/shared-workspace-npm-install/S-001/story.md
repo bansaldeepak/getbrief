@@ -9,18 +9,18 @@
           id: shared-workspace-npm-install/S-001,
           type: story,
           title: Shared agent workspace and portable install,
-          status: active,
+          status: done,
           branch: feature/shared-workspace-npm-install,
           story: documentation/stories/shared-workspace-npm-install/S-001/story.md,
           link: null,
-          pr: null
+          pr: https://github.com/bansaldeepak/getbrief/pull/33
         }
     }
 }
 ---
 # shared-workspace-npm-install/S-001: Shared agent workspace and portable install
 
-**Status**: active
+**Status**: done
 **Branch**: feature/shared-workspace-npm-install
 **Created**: 2026-11-03
 
