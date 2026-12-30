@@ -53,3 +53,4 @@ brief search "<query>" --memory # memory only
 - [Historical retro position](documentation/memory/feedback_lifecycle-retro-position.md) — timing superseded by lifecycle controls; original rationale and token-tracking removal retained
 - [Status preservation](documentation/memory/feedback_status-normalization.md) — preserve full recorded text; historical normalization superseded; retain metadata boundaries
 - [Init patterns](documentation/memory/feedback_init-patterns.md) — atomic writes, marker preservation, legacy mtime checks, ownership and guarded recovery
+- [Delete guards and empty lists](documentation/memory/a-delete-guard-must-hold-when-its-list-is-empty-or-filtered.md) — `[].every()` is true; unreachable members count as not done

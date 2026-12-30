@@ -29,11 +29,22 @@
 Project-scoped shared workspace at ~/.brief/projects for cross-repo agent context, plus portable installer. See PRD/TRD.
 
 ## Goal
-<!-- One sentence outcome -->
+
+Agents in different repos on one machine can share requirements, decisions and active work through
+a project, and Brief can be installed with one command.
 
 ## Acceptance Criteria
-- [ ] ...
+
+- [x] A repo can join, leave and list projects; the first join creates the project (R2, R12)
+- [x] Init and the installer create `~/.brief/projects/` (R1)
+- [x] Items shared in one repo are readable and searchable from another (R3, R4, R5)
+- [x] Sync copies shared items into repo memory; resolved items go only after every member synced (R6, R7)
+- [x] Status shows members, items, stale items and missing repos (R8)
+- [x] `scripts/install.sh` puts `brief` on PATH, or fails clearly without Node 24 (R9)
+- [ ] The manifest records repo roles and dependencies (R11): only path, name and join date are stored
 
 ## Scope
-**In scope:** ...
-**Out of scope:** ...
+
+**In scope:** project-level sharing on one machine, lifecycle skill pointers, curl installer,
+`package.json` publish fields.
+**Out of scope:** org/global levels, cross-machine sync, messaging, publishing to npm (R10).
