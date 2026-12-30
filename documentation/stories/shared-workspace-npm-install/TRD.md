@@ -168,9 +168,12 @@ repos:
   - path: /Users/db/Work/project-x/api
     name: api
     joined: 2026-10-31
+    role: Auth and billing API      # optional
   - path: /Users/db/Work/project-x/web
     name: web
     joined: 2026-10-31
+    depends_on:                     # optional, repo names
+      - api
 ---
 
 # project-x
@@ -227,7 +230,7 @@ updated: 2026-10-31
 
 | Command | Action | Description |
 |---------|--------|-------------|
-| `brief project join <name>` | Register | Join current repo to a project; auto-creates project if needed |
+| `brief project join <name>` | Register | Join current repo to a project; auto-creates project if needed. `--role="..."` and `--depends-on=a,b` describe the repo; joining again updates them |
 | `brief project leave <name>` | Unregister | Remove current repo from a project |
 | `brief project list` | Read | List all projects on this machine |
 | `brief project status [name]` | Read | Show member repos, active work, shared context for a project |

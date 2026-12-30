@@ -44,6 +44,54 @@ describe("project.mjs", () => {
     assert.equal(manifest.match(/name: api/g).length, 1);
   });
 
+  it("join records the repo's role and dependencies", () => {
+    joinProject(repoA, "my-app", { home, role: "Auth API", dependsOn: ["web"] });
+    const [repo] = projectStatus("my-app", { home }).repos;
+    assert.equal(repo.role, "Auth API");
+    assert.deepEqual(repo.depends_on, ["web"]);
+  });
+
+  it("joining again without options keeps the role and dependencies", () => {
+    joinProject(repoA, "my-app", { home, role: "Auth API", dependsOn: ["web"] });
+    joinProject(repoA, "my-app", { home });
+    const [repo] = projectStatus("my-app", { home }).repos;
+    assert.equal(repo.role, "Auth API");
+    assert.deepEqual(repo.depends_on, ["web"]);
+  });
+
+  it("joining again with empty options clears the role and dependencies", () => {
+    joinProject(repoA, "my-app", { home, role: "Auth API", dependsOn: ["web"] });
+    joinProject(repoA, "my-app", { home, role: "", dependsOn: [] });
+    const [repo] = projectStatus("my-app", { home }).repos;
+    assert.equal("role" in repo, false);
+    assert.equal("depends_on" in repo, false);
+  });
+
+  it("join rejects a repo that depends on itself and writes nothing", () => {
+    assert.throws(() => joinProject(repoA, "my-app", { home, dependsOn: ["api"] }), /cannot depend on itself/);
+    assert.deepEqual(listProjects({ home }), []);
+  });
+
+  it("status warns about a dependency until that repo joins", () => {
+    joinProject(repoA, "my-app", { home, dependsOn: ["web"] });
+    assert.deepEqual(projectStatus("my-app", { home }).warnings, ["api depends on web, which has not joined this project"]);
+    joinProject(repoB, "my-app", { home });
+    assert.deepEqual(projectStatus("my-app", { home }).warnings, []);
+  });
+
+  it("status accepts a hand-edited dependency written as plain text", () => {
+    joinProject(repoA, "my-app", { home, dependsOn: ["web"] });
+    const path = join(home, ".brief/projects/my-app/manifest.md");
+    writeFileSync(path, readFileSync(path, "utf8").replace(/depends_on:\n\s+- web/, "depends_on: web"));
+    assert.match(readFileSync(path, "utf8"), /depends_on: web/);
+    assert.deepEqual(projectStatus("my-app", { home }).repos[0].depends_on, ["web"]);
+  });
+
+  it("join stores a repeated dependency once", () => {
+    joinProject(repoA, "my-app", { home, dependsOn: ["web", "web"] });
+    assert.deepEqual(projectStatus("my-app", { home }).repos[0].depends_on, ["web"]);
+  });
+
   it("a repo can join several projects", () => {
     joinProject(repoA, "one", { home });
     joinProject(repoA, "two", { home });

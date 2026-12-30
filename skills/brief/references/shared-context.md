@@ -19,6 +19,17 @@ Do not contradict a shared decision silently. Raise it with the user.
 
 If the repo is in several projects, add `--project=<name>`.
 
+## Repo roles and dependencies
+
+`brief project status` lists what each repo does and which repos it needs. Use it to find who is
+affected by a change. Record this repo's own entry when the user confirms it. Joining again updates it:
+
+```bash
+brief project join <name> --role="Auth API" --depends-on=billing,web
+```
+
+Status warns when a dependency has not joined the project.
+
 ## At phase exit
 
 Share what other repos must know. One file per item, same title updates the same file.

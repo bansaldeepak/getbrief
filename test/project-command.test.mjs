@@ -31,6 +31,16 @@ describe("brief project — CLI end to end", () => {
     assert.match(brief(repoA, "project", "status", "test").stdout, /Repos \(0\)/);
   });
 
+  it("join saves role and dependencies, and another repo sees them in status", () => {
+    brief(repoB, "project", "join", "my-app");
+    const joined = brief(repoA, "project", "join", "my-app", "--role=Auth API", "--depends-on=web, worker");
+    assert.equal(joined.status, 0, joined.stderr);
+    const { stdout } = brief(repoB, "project", "status");
+    assert.match(stdout, /role: Auth API/);
+    assert.match(stdout, /depends on: web, worker/);
+    assert.match(stdout, /Warning: api depends on worker, which has not joined/);
+  });
+
   it("full flow: share from repo A, read from repo B, sync into repo B", () => {
     brief(repoA, "project", "join", "my-app");
     brief(repoB, "project", "join", "my-app");
