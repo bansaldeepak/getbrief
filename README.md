@@ -8,13 +8,14 @@ with the code. Workflow guidance supports Claude, Codex, and Gemini.
 - Choose how much oversight each story needs: strict, selective, or auto.
 - Review new code and capture learning before publication, with user approval for push and merge.
 - Share pinned project skills through Git and keep independent agents off shared tracker/log files.
+- Share requirements, decisions, and active work between [related repositories](#share-context-between-repos).
 
-The product is **Brief**. Install the **getbrief** npm package and use the **`brief`** command.
-The GitHub repository is also named **getbrief**; the skill remains **`brief`**.
+The product is **Brief**, the command and the skill are **`brief`**, and the GitHub repository is
+**getbrief**.
 
 ## Requirements
 
-- Node.js and npm; Node.js 24 is recommended.
+- Node.js 24 or newer, with npm.
 - Git and Python 3 available on `PATH`. Python generates provider registrations during installation.
 - A supported coding-agent environment to use the skills. The CLI also works directly in a terminal.
 
@@ -23,15 +24,24 @@ Codegraph powers optional code indexing/query features; document tracking and me
 
 ## Install
 
-Install the CLI from npm after the release is published:
+Install the CLI on macOS or Linux:
 
 ```bash
-npm install --global getbrief
+curl -fsSL https://raw.githubusercontent.com/bansaldeepak/getbrief/main/scripts/install.sh | bash
 brief --help
 ```
 
-For an unpublished checkout, use the [local development](#local-development) instructions instead.
-Installing the npm package supplies the CLI; it does not automatically modify your agent configuration.
+This puts the CLI in `~/.brief/cli`, links `brief` into `~/.local/bin`, and creates
+`~/.brief/projects/`. If `~/.local/bin` is not on your `PATH`, the installer prints the line to add.
+It does not change your agent configuration. To read the script first, open
+[scripts/install.sh](scripts/install.sh); its settings are listed at the top. For example, this installs
+another branch or tag:
+
+```bash
+curl -fsSL https://raw.githubusercontent.com/bansaldeepak/getbrief/main/scripts/install.sh | BRIEF_REF=my-branch bash
+```
+
+Brief is not on npm yet. To work on Brief itself, see [local development](#local-development).
 
 Preview the machine workflow installation:
 
@@ -58,6 +68,8 @@ brief init --scope=local
 brief doctor
 brief status
 ```
+
+`brief init` asks before it writes. In scripts and CI, add `--non-interactive`.
 
 Local scope is recommended for teams. Commit the workflow files and registrations with the project
 so teammates, servers, and fresh clones receive the same instructions. Each machine still needs the CLI.
@@ -172,6 +184,36 @@ Use `brief verify-records --base=<pilot-migration-commit>` when reviewing the pi
 session should be able to retrieve its new learning through `brief memory list` and `brief memory show`.
 Observe this in one project before rolling out to others.
 
+## Share context between repos
+
+Repositories on the same machine can join a project and share requirements, decisions, memory, and
+summaries of active work. Run this in each repository:
+
+```bash
+brief project join shop --role="REST API"
+brief project join shop --role="Web app" --depends-on=api
+```
+
+The first join creates the project. `--depends-on` takes the folder names of the repositories this one
+needs. Then share something from one repository and read it from another:
+
+```bash
+brief project share decision "Use UTC dates" --body="All API dates are UTC."
+brief project active "Adding refunds endpoint" --story=refunds/S-001
+brief project context
+brief project search "dates"
+```
+
+| Command | What it does |
+| --- | --- |
+| `brief project status` | Shows repos, roles, dependencies, shared items, and warnings |
+| `brief project sync` | Copies shared knowledge into this repo's `documentation/memory/` |
+| `brief project leave <name>` | Removes this repo from the project |
+
+Shared files are plain Markdown in `~/.brief/projects/<name>/`. They stay on this machine; Brief does not
+sync them to other machines. A resolved item is removed once every repository in the project has synced.
+Run `brief project help` for all options.
+
 ## Workflow and execution modes
 
 ```text
@@ -234,10 +276,10 @@ See the [CLI guide](rules/brief.md), [memory contract](skills/brief/memory/SKILL
 
 ## Updates
 
-Update the CLI through npm, then review the available machine workflow update:
+Run the installer again to update the CLI, then review the available machine workflow update:
 
 ```bash
-npm install --global getbrief@latest
+curl -fsSL https://raw.githubusercontent.com/bansaldeepak/getbrief/main/scripts/install.sh | bash
 brief update --dry-run --global
 ```
 
@@ -258,12 +300,12 @@ Apply the reviewed project update with `brief update --apply`, run `brief doctor
 Global updates do not silently replace pinned project copies. A global-scope project instead uses
 the updated machine package. Reload agent sessions after changing installed instructions.
 
-No `--source` is required for normal npm or npm-linked use. Project init/update checks the home package,
+No `--source` is required for normal or npm-linked use. Project init/update checks the home package,
 then installed CLI assets. Global install/update uses CLI assets. To test a local checkout, unpacked
 package, or directory symlink, explicitly pass `--source=/path/to/getbrief`. Remote URLs are not fetched.
 
 Update notices support `brief update --notice=on`, `off`, or `snooze` (one day). These checks compare
-available local packages; they do not poll npm or automatically download releases.
+available local packages; they do not check GitHub or download releases.
 
 ## Recovery
 
@@ -277,7 +319,7 @@ available local packages; they do not poll npm or automatically download release
 
 ## Local development
 
-Before the npm release, or when working on Brief itself:
+When working on Brief itself:
 
 ```bash
 git clone https://github.com/bansaldeepak/getbrief.git
@@ -295,14 +337,19 @@ package, before applying the corresponding operation.
 npm test
 npm run check:skills
 npm pack --dry-run
+bash scripts/smoke-install.sh
 ```
+
+The last command installs the committed `HEAD` into a temporary home and shares an item between two
+repos. [CI](.github/workflows/ci.yml) runs the tests, the skill checks, and this install on Linux and
+macOS for every pull request.
 
 Tests cover CLI behaviour, record integrity, ownership/recovery, concurrent work, and portable packages.
 They do not replace the real-agent pilot above. [Implementation evidence](documentation/stories/portable-concurrent-workflows/S-018/summary.md)
 records the tested revisions and remaining publication boundaries.
 
 For maintainers who intentionally need live workflow links to a checkout, `build.sh` remains available.
-Keep this separate from the pinned npm installation flow. Its `--adopt-existing` option is only for
+Keep this separate from the pinned installation flow. Its `--adopt-existing` option is only for
 reviewed legacy ownership conflicts, with backups; it is not a general overwrite flag.
 Test that installer without touching the real home configuration:
 
